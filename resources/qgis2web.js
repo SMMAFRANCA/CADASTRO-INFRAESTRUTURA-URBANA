@@ -4,15 +4,20 @@ var map = new ol.Map({
     renderer: 'canvas',
     layers: layersList,
     view: new ol.View({
-         maxZoom: 28, minZoom: 1
+        constrainResolution: false,
+        maxZoom: 21,
+        minZoom: 1,
+        
+        projection: new ol.proj.Projection({
+            code: 'EPSG:31983',
+            //extent: [228566.637530, 7689454.761062, 276902.898345, 7740956.112701],
+            units: 'm'
+        })
     })
 });
 
 //initial view - epsg:3857 coordinates if not "Match project CRS"
-map.getView().fit([-5305332.232915, -2366593.530549, -5236534.562480, -2320862.542817], map.getSize());
-
-//full zooms only
-map.getView().setProperties({constrainResolution: true});
+map.getView().fit([228566.637530, 7689454.761062, 276902.898345, 7740956.112701], map.getSize());
 
 //change cursor
 function pointerOnFeature(evt) {
@@ -147,13 +152,16 @@ var featureOverlay = new ol.layer.Vector({
     updateWhileInteracting: true // optional, for instant visual feedback
 });
 
-var doHighlight = false;
+var doHighlight = true;
 var doHover = false;
 
 function createPopupField(currentFeature, currentFeatureKeys, layer) {
     var popupText = '';
     for (var i = 0; i < currentFeatureKeys.length; i++) {
-        if (currentFeatureKeys[i] != 'geometry' && currentFeatureKeys[i] != 'layerObject' && currentFeatureKeys[i] != 'idO') {
+        if (currentFeatureKeys[i] != 'geometry' &&
+            currentFeatureKeys[i] != 'layerObject' &&
+            currentFeatureKeys[i] != 'idO' &&
+            currentFeatureKeys[i] != '_mvtLayer_') {
             var popupField = '';
             if (layer.get('fieldLabels')[currentFeatureKeys[i]] == "hidden field") {
                 continue;
@@ -291,7 +299,7 @@ function onPointerMove(evt) {
                     highlightStyle = new ol.style.Style({
                         image: new ol.style.Circle({
                             fill: new ol.style.Fill({
-                                color: "rgba(255, 255, 0, 1.00)"
+                                color: "rgba(255, 255, 0, 0.30)"
                             }),
                             radius: radius
                         })
@@ -302,7 +310,7 @@ function onPointerMove(evt) {
 
                     highlightStyle = new ol.style.Style({
                         stroke: new ol.style.Stroke({
-                            color: 'rgba(255, 255, 0, 1.00)',
+                            color: 'rgba(255, 255, 0, 0.30)',
                             lineDash: null,
                             width: featureWidth
                         })
@@ -311,7 +319,7 @@ function onPointerMove(evt) {
                 } else {
                     highlightStyle = new ol.style.Style({
                         fill: new ol.style.Fill({
-                            color: 'rgba(255, 255, 0, 1.00)'
+                            color: 'rgba(255, 255, 0, 0.30)'
                         })
                     })
                 }
@@ -498,7 +506,7 @@ var Title = new ol.control.Control({
     element: (() => {
         var titleElement = document.createElement('div');
         titleElement.className = 'top-left-title ol-control';
-        titleElement.innerHTML = '<h2 class="project-title">Cadastro de Infraestrutura Urbana do Município de Franca</h2>';
+        titleElement.innerHTML = '<h2 class="project-title">FRANCA/SP - CADASTRO DA INFRAESTRUTURA URBANA (CIU)</h2>';
         return titleElement;
     })(),
     target: 'top-left-container'
